@@ -3184,24 +3184,6 @@ with st.sidebar:
         placeholder="All CPs & Vendors",
     )
 
-    customer_regions = sorted(
-        [
-            x
-            for x in
-            df["Customer Region"]
-            .dropna()
-            .astype(str)
-            .unique()
-            if x.strip()
-        ]
-    )
-
-    selected_customer_regions = st.multiselect(
-        "Customer Region",
-        customer_regions,
-        placeholder="All regions",
-    )
-
     vendor_regions = sorted(
         [
             x
@@ -3327,14 +3309,6 @@ if selected_partners:
     filtered = filtered.loc[
         filtered["Vendor / CP Name"]
         .isin(selected_partners)
-    ]
-
-if selected_customer_regions:
-    filtered = filtered.loc[
-        filtered["Customer Region"]
-        .isin(
-            selected_customer_regions
-        )
     ]
 
 if selected_vendor_regions:
@@ -3526,7 +3500,7 @@ with st.container(key="top_basic_filters"):
 
     top_regions = sorted(
         [
-            x for x in filtered["Customer Region"]
+            x for x in filtered["Vendor Region"]
             .dropna().astype(str).unique()
             if x.strip()
         ]
@@ -3638,7 +3612,7 @@ with st.container(key="top_basic_filters"):
 
     if top_region != "All Regions":
         filtered = filtered.loc[
-            filtered["Customer Region"].eq(top_region)
+            filtered["Vendor Region"].eq(top_region)
         ].copy()
 
     if top_type != "All Types":
@@ -3696,7 +3670,7 @@ if not project_df.empty:
         c for c in [
             "Lead Number",
             "Customer Name",
-            "Customer Region",
+            "Vendor Region",
             "Stage",
             "Project Value",
             "_Lead API Project Value",
@@ -4177,7 +4151,6 @@ def _kpi_detail_columns(frame):
             "Customer Name",
             "Vendor / CP Name",
             "Type",
-            "Customer Region",
             "Vendor Region",
             "Stage",
             "Lead Sub Stage",
@@ -4212,7 +4185,7 @@ def _excel_filter_table(frame, key_prefix, height=430):
         ).strip().casefold()
 
     filter_specs = [
-        ("Customer Region", "Region"),
+        ("Vendor Region", "Region"),
         ("Stage", "Stage"),
         ("NBFC", "NBFC"),
     ]
@@ -4240,7 +4213,7 @@ def _excel_filter_table(frame, key_prefix, height=430):
         search_cols = [
             c for c in [
                 "Lead Number", "Customer Name", "Vendor / CP Name",
-                "Owner Name", "Customer Region", "Vendor Region",
+                "Owner Name", "Vendor Region",
                 "Stage", "Lead Sub Stage", "NBFC",
             ] if c in work.columns
         ]
@@ -4759,7 +4732,7 @@ partner_onboarding = partner_onboarding.loc[
 ].copy()
 
 # Only partner-level filters apply to onboarding.
-# Lead Created Date / NBFC / Stage / Customer Region do NOT change onboarding counts.
+# Lead Created Date / NBFC / Stage / Vendor Region do NOT change onboarding counts.
 if selected_types:
     partner_onboarding = partner_onboarding.loc[
         partner_onboarding["Type"].isin(selected_types)
@@ -5492,7 +5465,6 @@ else:
                                     "Customer Name",
                                     "Stage",
                                     "Lead Sub Stage",
-                                    "Customer Region",
                                     "Vendor Region",
                                     "NBFC",
                                     "Lead Created At",
@@ -5733,15 +5705,15 @@ with row2_left:
     )
 
     region_sales_base = project_df.loc[
-        project_df["Customer Region"].notna()
-        & project_df["Customer Region"].astype(str).str.strip().ne("")
+        project_df["Vendor Region"].notna()
+        & project_df["Vendor Region"].astype(str).str.strip().ne("")
     ].copy()
 
     if region_sales_base.empty:
         st.info("No converted project value is available for the selected filters.")
     else:
         region_sales_base["_region"] = (
-            region_sales_base["Customer Region"]
+            region_sales_base["Vendor Region"]
             .astype(str)
             .str.strip()
         )
@@ -6049,7 +6021,6 @@ with row2_left:
                         "Customer Name",
                         "Vendor / CP Name",
                         "Type",
-                        "Customer Region",
                         "Vendor Region",
                         "Stage",
                         "Lead Sub Stage",
@@ -6162,7 +6133,7 @@ with row2_right:
         ).dt.days.clip(lower=0)
 
         pipeline["_region"] = (
-            pipeline["Customer Region"]
+            pipeline["Vendor Region"]
             .fillna("Unknown")
             .astype(str)
             .str.strip()
@@ -6628,7 +6599,6 @@ with row2_right:
                         "Customer Name",
                         "Vendor / CP Name",
                         "Type",
-                        "Customer Region",
                         "Vendor Region",
                         "Stage",
                         "Lead Sub Stage",
@@ -6847,7 +6817,7 @@ with st.container(key="consultant_vibe_board"):
 
     consultant_region_values = [
         str(x).strip()
-        for x in consultant_source["Customer Region"]
+        for x in consultant_source["Vendor Region"]
         .dropna()
         .astype(str)
         .unique()
@@ -6918,7 +6888,7 @@ with st.container(key="consultant_vibe_board"):
 
     if region_is_selected:
         consultant_source = consultant_source.loc[
-            consultant_source["Customer Region"].eq(
+            consultant_source["Vendor Region"].eq(
                 selected_consultant_region
             )
         ].copy()
@@ -7572,7 +7542,6 @@ with st.container(key="consultant_vibe_board"):
                         "Customer Name",
                         "Vendor / CP Name",
                         "Type",
-                        "Customer Region",
                         "Vendor Region",
                         "Stage",
                         "Lead Sub Stage",
@@ -7754,7 +7723,7 @@ with st.container(key="partner_vibe_board"):
 
     region_values = [
         str(x).strip()
-        for x in partner_source["Customer Region"].dropna().astype(str).unique()
+        for x in partner_source["Vendor Region"].dropna().astype(str).unique()
         if str(x).strip()
     ]
 
@@ -7782,7 +7751,7 @@ with st.container(key="partner_vibe_board"):
 
     if region_selected:
         partner_source = partner_source.loc[
-            partner_source["Customer Region"].eq(selected_partner_region)
+            partner_source["Vendor Region"].eq(selected_partner_region)
         ].copy()
 
     if partner_source.empty:
@@ -8109,7 +8078,6 @@ with st.container(key="partner_vibe_board"):
                         "Lead Number",
                         "Customer Name",
                         "Owner Name",
-                        "Customer Region",
                         "Vendor Region",
                         "Stage",
                         "Lead Sub Stage",
@@ -8145,4 +8113,3 @@ with st.container(key="partner_vibe_board"):
                 )
 
             show_partner_vibe_popup()
-
